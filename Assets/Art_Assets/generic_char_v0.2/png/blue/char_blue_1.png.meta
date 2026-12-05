@@ -585,7 +585,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: char_blue_1_22
+      name: char_blue_1_jump_1_1
       rect:
         serializedVersion: 2
         x: 0
@@ -606,7 +606,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: char_blue_1_23
+      name: char_blue_1_jump_1_2
       rect:
         serializedVersion: 2
         x: 56
@@ -627,7 +627,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: char_blue_1_24
+      name: char_blue_1_jump_2_1
       rect:
         serializedVersion: 2
         x: 112
@@ -648,7 +648,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: char_blue_1_25
+      name: char_blue_1_jump_2_2
       rect:
         serializedVersion: 2
         x: 168
@@ -669,7 +669,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: char_blue_1_26
+      name: char_blue_1_jump_2_3
       rect:
         serializedVersion: 2
         x: 224
@@ -690,7 +690,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: char_blue_1_27
+      name: char_blue_1_jump_2_4
       rect:
         serializedVersion: 2
         x: 280
@@ -711,7 +711,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: char_blue_1_28
+      name: char_blue_1_jump_3_1
       rect:
         serializedVersion: 2
         x: 336
@@ -732,7 +732,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: char_blue_1_29
+      name: char_blue_1_jump_3_2
       rect:
         serializedVersion: 2
         x: 392
@@ -753,7 +753,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: char_blue_1_30
+      name: char_blue_1_jump_3_3
       rect:
         serializedVersion: 2
         x: 0
@@ -774,7 +774,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: char_blue_1_31
+      name: char_blue_1_jump_4_1
       rect:
         serializedVersion: 2
         x: 56
@@ -795,7 +795,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: char_blue_1_32
+      name: char_blue_1_jump_4_2
       rect:
         serializedVersion: 2
         x: 112
@@ -816,7 +816,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: char_blue_1_33
+      name: char_blue_1_jump_4_3
       rect:
         serializedVersion: 2
         x: 168
@@ -837,7 +837,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: char_blue_1_34
+      name: char_blue_1_jump_4_4
       rect:
         serializedVersion: 2
         x: 224
@@ -858,7 +858,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: char_blue_1_35
+      name: char_blue_1_jump_5_1
       rect:
         serializedVersion: 2
         x: 280
@@ -879,7 +879,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: char_blue_1_36
+      name: char_blue_1_jump_5_2
       rect:
         serializedVersion: 2
         x: 336
@@ -900,7 +900,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: char_blue_1_37
+      name: char_blue_1_jump_5_3
       rect:
         serializedVersion: 2
         x: 392
@@ -1576,23 +1576,7 @@ TextureImporter:
       char_blue_1_2: -1795494266
       char_blue_1_20: 1382331114
       char_blue_1_21: -107050913
-      char_blue_1_22: -1603586103
-      char_blue_1_23: -1981252026
-      char_blue_1_24: -162946180
-      char_blue_1_25: -14662517
-      char_blue_1_26: -1614957107
-      char_blue_1_27: 184158097
-      char_blue_1_28: -1068394965
-      char_blue_1_29: -997920696
       char_blue_1_3: 727815656
-      char_blue_1_30: -564672571
-      char_blue_1_31: -36218351
-      char_blue_1_32: 569852970
-      char_blue_1_33: 306445008
-      char_blue_1_34: 2063163967
-      char_blue_1_35: 680095472
-      char_blue_1_36: 1319758737
-      char_blue_1_37: -1598425739
       char_blue_1_38: -561776289
       char_blue_1_39: 213517878
       char_blue_1_4: -1762593262
@@ -1629,6 +1613,22 @@ TextureImporter:
       char_blue_1_7: 226068688
       char_blue_1_8: 578602137
       char_blue_1_9: 1141939184
+      char_blue_1_jump_1_1: -1603586103
+      char_blue_1_jump_1_2: -1981252026
+      char_blue_1_jump_2_1: -162946180
+      char_blue_1_jump_2_2: -14662517
+      char_blue_1_jump_2_3: -1614957107
+      char_blue_1_jump_2_4: 184158097
+      char_blue_1_jump_3_1: -1068394965
+      char_blue_1_jump_3_2: -997920696
+      char_blue_1_jump_3_3: -564672571
+      char_blue_1_jump_4_1: -36218351
+      char_blue_1_jump_4_2: 569852970
+      char_blue_1_jump_4_3: 306445008
+      char_blue_1_jump_4_4: 2063163967
+      char_blue_1_jump_5_1: 680095472
+      char_blue_1_jump_5_2: 1319758737
+      char_blue_1_jump_5_3: -1598425739
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 
