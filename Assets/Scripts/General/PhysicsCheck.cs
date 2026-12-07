@@ -45,8 +45,8 @@ public class PhysicsCheck : MonoBehaviour
 
     public void Check() 
     {
-        //检测地面
-        isGround=Physics2D.OverlapCircle((Vector2)transform.position+bottomOffset, checkRaduis, groundLayer);
+        //检测地面（检测点跟随朝向，始终在野怪前方）
+        isGround = Physics2D.OverlapCircle((Vector2)transform.position + bottomOffset * transform.localScale, checkRaduis, groundLayer);
 
         //墙体判断
         touchLeftWall = Physics2D.OverlapCircle((Vector2)transform.position+leftOffset,checkRaduis,groundLayer);
@@ -55,7 +55,7 @@ public class PhysicsCheck : MonoBehaviour
 
     private void OnDrawGizmosSelected()
     {
-        Gizmos.DrawWireSphere((Vector2)transform.position + bottomOffset,checkRaduis);
+        Gizmos.DrawWireSphere((Vector2)transform.position + bottomOffset * transform.localScale, checkRaduis);
         Gizmos.DrawWireSphere((Vector2)transform.position + leftOffset, checkRaduis);
         Gizmos.DrawWireSphere((Vector2)transform.position + rightOffset, checkRaduis);
     }

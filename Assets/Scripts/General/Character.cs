@@ -19,6 +19,8 @@ public class Character : MonoBehaviour
 
     public bool invulnerable;
 
+    public UnityEvent<Character> OnHealthChange;
+
     public UnityEvent<Transform> OnTakeDamage;
 
     public UnityEvent OnDie;
@@ -26,6 +28,7 @@ public class Character : MonoBehaviour
     private void Start()
     {
         currentHealth = maxHealth;
+        OnHealthChange?.Invoke(this);
 
     }
 
@@ -60,6 +63,7 @@ public class Character : MonoBehaviour
             //¥•∑¢À¿Õˆ
             OnDie?.Invoke();
         }
+        OnHealthChange?.Invoke(this);
     }
 
     /// <summary>
