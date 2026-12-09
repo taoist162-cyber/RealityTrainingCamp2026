@@ -6,6 +6,10 @@ using UnityEngine;
 
 public class CameraControl : MonoBehaviour
 {
+    [Header("事件监听")]
+    public VoidEventSo afterSceneLoadedEvent;
+
+
     private CinemachineConfiner2D confiner2D;
 
     public CinemachineImpulseSource impulseSource;
@@ -20,11 +24,18 @@ public class CameraControl : MonoBehaviour
     private void OnEnable()
     {
         cameraShakeEvent.OnEventRaised += OncameraShakeEvent;
+        afterSceneLoadedEvent.OnEventRaised += OnAfterSceneLoadedEvent;
     }
 
     private void OnDisable()
     {
         cameraShakeEvent.OnEventRaised -= OncameraShakeEvent;
+        afterSceneLoadedEvent.OnEventRaised -= OnAfterSceneLoadedEvent;
+    }
+
+    private void OnAfterSceneLoadedEvent()
+    {
+        GetNewCameraBounds();
     }
 
     private void OncameraShakeEvent()
@@ -32,11 +43,11 @@ public class CameraControl : MonoBehaviour
         impulseSource.GenerateImpulse();
     }
 
-    //TODO:场景切换后更改
-    private void Start()
-    {
-        GetNewCameraBounds();
-    }
+    
+    //private void Start()
+    //{
+    //    GetNewCameraBounds();
+    //}
 
     private void GetNewCameraBounds()
     {

@@ -51,6 +51,7 @@ public class PlayerController : MonoBehaviour
 
         //ÌøÔ¾
         inputControl.Gameplay.Jump.started += Jump;
+        
 
         //¹¥»÷
         inputControl.Gameplay.Attack.started += PlayerAttack;
@@ -103,8 +104,11 @@ public class PlayerController : MonoBehaviour
     private void Jump(InputAction.CallbackContext context)
     {
         //Debug.Log("Jump");
-        if(physicsCheck.isGround)
-        rb.AddForce(transform.up*jumpForce,ForceMode2D.Impulse);
+        if (physicsCheck.isGround)
+        {
+            rb.AddForce(transform.up * jumpForce, ForceMode2D.Impulse);
+            GetComponent<AudioDefination>()?.PlayAudioClip();
+        }
     }
 
     private void PlayerAttack(InputAction.CallbackContext obj)

@@ -18,7 +18,7 @@ public class AudioDefination : MonoBehaviour
     
     }
 
-    private void PlayAudioClip()
+    public void PlayAudioClip()
     {
         playAudioEvent.RaiseEvent(audioClip);
     }

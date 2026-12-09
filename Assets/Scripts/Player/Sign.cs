@@ -34,7 +34,10 @@ public class Sign : MonoBehaviour
         playerInput.Gameplay.Confirm.started += OnConfirm;
     }
 
-   
+    private void OnDisable()
+    {
+        canPress = false;
+    }
 
     private void Update()
     {
@@ -46,6 +49,7 @@ public class Sign : MonoBehaviour
         if (canPress)
         {
             targetItem.TriggerAction();
+            GetComponent<AudioDefination>()?.PlayAudioClip();
         }
     }
 
