@@ -15,6 +15,7 @@ public class Enemy_1ChaseState : BaseState
         currentEnemy.currentSpeed = currentEnemy.chaseSpeed;
         currentEnemy.anim.SetBool("walk", true);
         attackTimer = 0f;
+        attackCooldownTimer = 0f;
     }
 
     public override void LogicUpdate()
@@ -30,6 +31,10 @@ public class Enemy_1ChaseState : BaseState
             {
                 currentEnemy.currentSpeed = currentEnemy.chaseSpeed;
                 currentEnemy.anim.SetBool("walk", true);
+
+                // attackCooldown 定义为“攻击动作结束后的等待时间”，所以此时才开始冷却。
+                if (enemy1 != null)
+                    attackCooldownTimer = enemy1.attackCooldown;
             }
             return;
         }
@@ -44,12 +49,8 @@ public class Enemy_1ChaseState : BaseState
             attackCooldownTimer -= Time.deltaTime;
 
         // 撞墙/到边缘时转身
-        if (!currentEnemy.physicsCheck.isGround ||
-            (currentEnemy.physicsCheck.touchLeftWall && currentEnemy.faceDir.x < 0) ||
-            (currentEnemy.physicsCheck.touchRightWall && currentEnemy.faceDir.x > 0))
-        {
-            currentEnemy.transform.localScale = new Vector3(currentEnemy.faceDir.x, 1, 1);
-        }
+        if (currentEnemy.IsObstacleAhead())
+            currentEnemy.FlipFacing();
 
         // 玩家进入攻击范围且冷却结束 → 播攻击动画并停下
         if (attackCooldownTimer <= 0f && !currentEnemy.isHurt && PlayerInAttackRange())
@@ -68,7 +69,7 @@ public class Enemy_1ChaseState : BaseState
     private void StartAttack()
     {
         attackTimer = enemy1.attackDuration;
-        attackCooldownTimer = enemy1.attackCooldown;
+        attackCooldownTimer = 0f;   // 冷却从攻击动作结束后才开始计时
 
         currentEnemy.currentSpeed = 0f;   // 攻击时停下
         currentEnemy.anim.SetBool("walk", false);
@@ -82,6 +83,7 @@ public class Enemy_1ChaseState : BaseState
     public override void OnExit()
     {
         attackTimer = 0f;
+        attackCooldownTimer = 0f;
         if (enemy1 != null)
             currentEnemy.currentSpeed = currentEnemy.chaseSpeed;
     }

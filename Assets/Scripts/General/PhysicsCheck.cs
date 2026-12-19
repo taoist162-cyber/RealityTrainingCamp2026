@@ -1,6 +1,5 @@
 using System.Collections;
 using System.Collections.Generic;
-using System.Drawing;
 using UnityEngine;
 
 public class PhysicsCheck : MonoBehaviour
@@ -36,6 +35,8 @@ public class PhysicsCheck : MonoBehaviour
             rightOffset = new Vector2((coll.bounds.size.x+coll.offset.x)/2,coll.bounds.size.y/2);
             leftOffset = new Vector2(-rightOffset.x, rightOffset.y);
         }
+
+        Check();
     }
 
     private void Update()

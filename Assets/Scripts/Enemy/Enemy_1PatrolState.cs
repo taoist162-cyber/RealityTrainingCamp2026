@@ -23,13 +23,11 @@ public class Enemy_1PatrolState : BaseState
             return;
         }
 
-        // 到达悬崖边或撞墙时停下等待转身
-        if (!currentEnemy.physicsCheck.isGround ||
-            (currentEnemy.physicsCheck.touchLeftWall && currentEnemy.faceDir.x < 0) ||
-            (currentEnemy.physicsCheck.touchRightWall && currentEnemy.faceDir.x > 0))
+        // 到达悬崖边或撞墙时停下等待转身。
+        // BeginWait() 只在“尚未等待”时装载 waitTimeCounter，避免每帧重置计时器。
+        if (currentEnemy.IsObstacleAhead())
         {
-            currentEnemy.wait = true;
-            currentEnemy.anim.SetBool("walk", false);
+            currentEnemy.BeginWait();
         }
     }
 

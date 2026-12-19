@@ -12,11 +12,18 @@ public class Enemy : MonoBehaviour
 
 
     [Header("基本参数")]
+    [Tooltip("巡逻速度。数值沿用旧公式调参，实际速度 = 数值 × LegacySpeedScale（0.02）单位/秒")]
     public float normalSpeed;
 
+    [Tooltip("追击速度。数值沿用旧公式调参，实际速度 = 数值 × LegacySpeedScale（0.02）单位/秒")]
     public float chaseSpeed;
 
     [HideInInspector]public float currentSpeed;
+
+    // normalSpeed/chaseSpeed 的数值是按旧公式 "速度 × FixedUpdate 中的 Time.deltaTime(0.02s)" 调校出来的。
+    // Rigidbody2D.velocity 本身就是 单位/秒，所以这里用固定系数把旧数值换算成实际速度：
+    // 既保持原有手感，又不让移动速度随 Fixed Timestep / 帧率变化。
+    private const float LegacySpeedScale = 0.02f;
 
     public Vector3 faceDir;
 
@@ -81,7 +88,7 @@ public class Enemy : MonoBehaviour
         currentSpeed = normalSpeed;
         homePosition = transform.position;
         lastX = transform.position.x;
-        //waitTimeCounter = waitTime;
+        waitTimeCounter = waitTime;
     }
 
     private void OnEnable()
@@ -99,8 +106,19 @@ public class Enemy : MonoBehaviour
 
     private void FixedUpdate()
     {
-        if(!isHurt && !isDead && !wait)
-            Move();
+        if (!isHurt && !isDead)
+        {
+            if (wait)
+            {
+                // 等待期间必须主动清零水平速度：只跳过 Move() 的话，Rigidbody2D 会保留上一帧速度继续滑动。
+                rb.velocity = new Vector2(0f, rb.velocity.y);
+            }
+            else
+            {
+                Move();
+            }
+        }
+
         currentState.PhysicsUpdate();
     }
 
@@ -111,7 +129,7 @@ public class Enemy : MonoBehaviour
 
     public virtual void Move()
     {
-        float vx = holdHorizontal ? 0f : currentSpeed * faceDir.x * Time.deltaTime;
+        float vx = holdHorizontal ? 0f : currentSpeed * LegacySpeedScale * faceDir.x;
         rb.velocity = new Vector2(vx, rb.velocity.y);
     }
 
@@ -128,17 +146,18 @@ public class Enemy : MonoBehaviour
             {
                 wait = false;
                 waitTimeCounter = waitTime;
-                transform.localScale = new Vector3(faceDir.x,1,1);
+                SetFacing(faceDir.x);
                 anim.SetBool("walk", true);
             }
-
         }
 
-        if (!FoundPlayer() && lostTimeCounter > 0)
+        // 同一帧内只做一次 BoxCast：原代码在 if / else if 中会重复调用 FoundPlayer()。
+        bool foundPlayer = FoundPlayer();
+        if (!foundPlayer && lostTimeCounter > 0)
         {
             lostTimeCounter -= Time.deltaTime;
         }
-        else if(FoundPlayer())
+        else if (foundPlayer)
         {
             lostTimeCounter = lostTime;
         }
@@ -151,22 +170,29 @@ public class Enemy : MonoBehaviour
     }
 
     /// <summary>
-    /// 超出巡逻范围时转身（飞行敌人不撞墙也能掉头）
+    /// 是否已经越过出生点巡逻边界并且仍在朝界外移动（飞行敌人用）
     /// </summary>
-    public void TurnAtPatrolBoundary()
+    public bool IsAtPatrolBoundary()
     {
         if (patrolRange <= 0f)
-            return;
+            return false;
 
         float dx = transform.position.x - homePosition.x;
-        if ((dx < -patrolRange && faceDir.x < 0) || (dx > patrolRange && faceDir.x > 0))
-            FlipFacing();
+        return (dx < -patrolRange && faceDir.x < 0) || (dx > patrolRange && faceDir.x > 0);
     }
 
     /// <summary>
-    /// 飞行敌人：贴墙立刻掉头（不等待，也不依赖当前朝向）
+    /// 当前是否贴墙（飞行敌人用；是否转身由状态决定）
     /// </summary>
-    public void BounceAtWall()
+    public bool IsTouchingWall()
+    {
+        return physicsCheck.touchLeftWall || physicsCheck.touchRightWall;
+    }
+
+    /// <summary>
+    /// 飞行敌人：贴墙后立刻掉头（不等待，也不依赖当前朝向）
+    /// </summary>
+    public void TurnAwayFromWall()
     {
         bool left = physicsCheck.touchLeftWall;
         bool right = physicsCheck.touchRightWall;
@@ -176,14 +202,24 @@ public class Enemy : MonoBehaviour
         if (left && right)
         {
             // 两侧都有墙（夹缝/被卡住）：朝出生点方向转头
-            transform.localScale = new Vector3(transform.position.x >= homePosition.x ? 1f : -1f, 1, 1);
+            SetFacing(transform.position.x >= homePosition.x ? 1f : -1f);
         }
         else
         {
             // 右墙 → 朝左(localScale.x=1)，左墙 → 朝右(localScale.x=-1)
-            transform.localScale = new Vector3(right ? 1f : -1f, 1, 1);
+            SetFacing(right ? 1f : -1f);
         }
         ResetBlockedTimer();
+    }
+
+    /// <summary>
+    /// 地面敌人：前方没有地面（悬崖）或当前朝向正对墙壁
+    /// </summary>
+    public bool IsObstacleAhead()
+    {
+        return !physicsCheck.isGround
+            || (physicsCheck.touchLeftWall && faceDir.x < 0)
+            || (physicsCheck.touchRightWall && faceDir.x > 0);
     }
 
     /// <summary>
@@ -220,7 +256,7 @@ public class Enemy : MonoBehaviour
     /// </summary>
     public void FlipFacing()
     {
-        transform.localScale = new Vector3(-transform.localScale.x, 1, 1);
+        SetFacing(-transform.localScale.x);
         ResetBlockedTimer();
     }
 
@@ -233,7 +269,38 @@ public class Enemy : MonoBehaviour
         if (Mathf.Abs(dx) < 0.1f)
             return;   // 死区内不转身，避免正对玩家时左右抖动
 
-        transform.localScale = new Vector3(dx > 0f ? -1f : 1f, 1, 1);
+        SetFacing(dx > 0f ? -1f : 1f);
+    }
+
+    /// <summary>
+    /// 统一修改朝向：localScale 和 faceDir 同步更新，避免同一帧内后续判断仍使用旧朝向。
+    /// </summary>
+    private void SetFacing(float scaleX)
+    {
+        transform.localScale = new Vector3(scaleX, 1f, 1f);
+        faceDir = new Vector3(-scaleX, 0f, 0f);
+    }
+
+    /// <summary>
+    /// 进入等待：只在真正开始等待时装载 waitTime，避免巡逻状态每帧重置计时器。
+    /// </summary>
+    public void BeginWait()
+    {
+        if (wait)
+            return;
+
+        wait = true;
+        waitTimeCounter = waitTime;
+        anim.SetBool("walk", false);
+    }
+
+    /// <summary>
+    /// 取消等待。等待期间发现玩家切换状态时调用，避免新状态仍然被 wait 冻结。
+    /// </summary>
+    public void CancelWait()
+    {
+        wait = false;
+        waitTimeCounter = waitTime;
     }
 
     /// <summary>
@@ -290,6 +357,11 @@ public class Enemy : MonoBehaviour
             _ => null
         };
 
+        // 等待中（例如撞墙/悬崖停住时）发现玩家切到追击：立即取消等待，
+        // 否则追击状态会被 Enemy.FixedUpdate 的 wait 判断冻结到计时结束。
+        if (state == NPCState.Chase && wait)
+            CancelWait();
+
         currentState.OnExit();
         currentState = newState;
         currentState.OnEnter(this);
@@ -302,9 +374,9 @@ public class Enemy : MonoBehaviour
         attacker = attackTrans;
         //转身
         if (attackTrans.position.x - transform.position.x > 0)
-            transform.localScale = new Vector3(-1, 1, 1);
+            SetFacing(-1f);
         if (attackTrans.position.x - transform.position.x < 0)
-            transform.localScale = new Vector3(1, 1, 1);
+            SetFacing(1f);
 
         //受伤被击退
         isHurt = true;
