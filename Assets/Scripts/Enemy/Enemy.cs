@@ -146,7 +146,7 @@ public class Enemy : MonoBehaviour
             {
                 wait = false;
                 waitTimeCounter = waitTime;
-                SetFacing(faceDir.x);
+                TurnAfterWait();
                 anim.SetBool("walk", true);
             }
         }
@@ -279,6 +279,15 @@ public class Enemy : MonoBehaviour
     {
         transform.localScale = new Vector3(scaleX, 1f, 1f);
         faceDir = new Vector3(-scaleX, 0f, 0f);
+    }
+
+    /// <summary>
+    /// 等待结束后的转向。默认直接掉头，保持 Boar 等子类原有行为；
+    /// Enemy_1 重写该方法，在掉头后确认新方向是否安全。
+    /// </summary>
+    protected virtual void TurnAfterWait()
+    {
+        FlipFacing();
     }
 
     /// <summary>

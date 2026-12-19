@@ -7,6 +7,7 @@ public class Enemy_1ChaseState : BaseState
     private Enemy_1 enemy1;
     private float attackTimer;
     private float attackCooldownTimer;
+    private bool obstacleTurnLocked;
 
     public override void OnEnter(Enemy enemy)
     {
@@ -16,6 +17,7 @@ public class Enemy_1ChaseState : BaseState
         currentEnemy.anim.SetBool("walk", true);
         attackTimer = 0f;
         attackCooldownTimer = 0f;
+        obstacleTurnLocked = false;
     }
 
     public override void LogicUpdate()
@@ -48,9 +50,22 @@ public class Enemy_1ChaseState : BaseState
         if (attackCooldownTimer > 0f)
             attackCooldownTimer -= Time.deltaTime;
 
-        // 撞墙/到边缘时转身
-        if (currentEnemy.IsObstacleAhead())
-            currentEnemy.FlipFacing();
+        // 撞墙/到边缘时转身。
+        // 一次连续障碍只允许转身一次；障碍消失后才重新允许下一次转身，
+        // 防止障碍检测连续多帧成立时每帧左右翻转。
+        bool obstacleAhead = currentEnemy.IsObstacleAhead();
+        if (obstacleAhead)
+        {
+            if (!obstacleTurnLocked)
+            {
+                currentEnemy.FlipFacing();
+                obstacleTurnLocked = true;
+            }
+        }
+        else
+        {
+            obstacleTurnLocked = false;
+        }
 
         // 玩家进入攻击范围且冷却结束 → 播攻击动画并停下
         if (attackCooldownTimer <= 0f && !currentEnemy.isHurt && PlayerInAttackRange())
@@ -84,6 +99,7 @@ public class Enemy_1ChaseState : BaseState
     {
         attackTimer = 0f;
         attackCooldownTimer = 0f;
+        obstacleTurnLocked = false;
         if (enemy1 != null)
             currentEnemy.currentSpeed = currentEnemy.chaseSpeed;
     }

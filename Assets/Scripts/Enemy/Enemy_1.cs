@@ -20,4 +20,20 @@ public class Enemy_1 : Enemy
         patrolState = new Enemy_1PatrolState();
         chaseState = new Enemy_1ChaseState();
     }
+
+    /// <summary>
+    /// 等待结束后先掉头，再确认新方向没有悬崖或墙。
+    /// 若另一侧也不安全，则恢复原朝向，避免无意义地来回翻转。
+    /// </summary>
+    protected override void TurnAfterWait()
+    {
+        FlipFacing();
+        physicsCheck.Check();   // 立即按新朝向刷新 isGround，而不是等下一帧
+
+        if (!IsObstacleAhead())
+            return;
+
+        FlipFacing();
+        physicsCheck.Check();
+    }
 }
