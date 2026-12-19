@@ -15,7 +15,10 @@ public class BoarChaseState : BaseState
     public override void LogicUpdate()
     {
         if (currentEnemy.lostTimeCounter <= 0)
+        {
             currentEnemy.SwitchState(NPCState.Patrol);
+            return;
+        }
 
         if (!currentEnemy.physicsCheck.isGround || (currentEnemy.physicsCheck.touchLeftWall && currentEnemy.faceDir.x < 0) || (currentEnemy.physicsCheck.touchRightWall && currentEnemy.faceDir.x > 0))
         {

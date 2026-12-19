@@ -18,6 +18,7 @@ public class BoarPatrolState : BaseState
         if (currentEnemy.FoundPlayer())
         {
             currentEnemy.SwitchState(NPCState.Chase);
+            return;
         }
 
         if (!currentEnemy.physicsCheck.isGround || (currentEnemy.physicsCheck.touchLeftWall && currentEnemy.faceDir.x < 0) || (currentEnemy.physicsCheck.touchRightWall && currentEnemy.faceDir.x > 0))
