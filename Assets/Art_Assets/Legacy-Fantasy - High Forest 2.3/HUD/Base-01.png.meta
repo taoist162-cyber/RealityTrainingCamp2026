@@ -1383,7 +1383,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Base-01_60
+      name: Setting
       rect:
         serializedVersion: 2
         x: 50
@@ -1974,7 +1974,6 @@ TextureImporter:
       Base-01_58: -1028138439
       Base-01_59: 1209441683
       Base-01_6: -669411634
-      Base-01_60: -1415211745
       Base-01_61: -1057513006
       Base-01_62: -365127699
       Base-01_63: -2116006926
@@ -2003,6 +2002,7 @@ TextureImporter:
       Base_UI_healthRed: -1193493409
       Base_UI_powerFrame: 147227200
       Base_UI_powerYellow: -1831244785
+      Setting: -1415211745
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

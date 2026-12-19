@@ -74,7 +74,7 @@ public class Sign : MonoBehaviour
                     break;
                 case DualShockGamepad:
                     anim.Play("ps");
-                    break; 
+                    break;
             }
 
         }

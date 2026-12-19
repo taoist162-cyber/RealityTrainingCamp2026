@@ -18,13 +18,14 @@ GameObject:
   - component: {fileID: 1294918658092997546}
   - component: {fileID: 3627728169389994505}
   - component: {fileID: 8956581437849045685}
+  - component: {fileID: 8862295727784908491}
   m_Layer: 8
   m_Name: Boar
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!4 &2454334427373703032
 Transform:
   m_ObjectHideFlags: 0
@@ -116,7 +117,7 @@ Rigidbody2D:
     serializedVersion: 2
     m_Bits: 0
   m_Interpolate: 0
-  m_SleepingMode: 1
+  m_SleepingMode: 0
   m_CollisionDetection: 1
   m_Constraints: 4
 --- !u!61 &6918941145176058778
@@ -232,6 +233,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: fe25688753d88c645930da3b3dc53763, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  newGameEvent: {fileID: 11400000, guid: 9dfff337fed58a648b2b0d095842554c, type: 2}
   maxHealth: 50
   currentHealth: 0
   invulnerableDuration: 0.1
@@ -364,3 +366,17 @@ MonoBehaviour:
   isGround: 0
   touchLeftWall: 0
   touchRightWall: 0
+--- !u!114 &8862295727784908491
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4595724290531204950}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 77a36a36329db604bbfc3fc0999b08e9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  ID: 6e441852-310f-4095-8fce-c79f7c213cbf
+  persistentType: 0

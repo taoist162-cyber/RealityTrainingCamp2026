@@ -7,21 +7,33 @@ using UnityEngine.ResourceManagement.AsyncOperations;
 using UnityEngine.ResourceManagement.ResourceProviders;
 using UnityEngine.SceneManagement;
 
-public class SceneLoader : MonoBehaviour
+public class SceneLoader : MonoBehaviour,ISaveable
 {
     public Transform playerTrans;
 
     public Vector3 firstPosition;
 
+    public Vector3 menuPosition;
+
     [Header("事件的监听")]
     public SceneLoadEventSO loadEventSO;
 
-    public GameSceneSO firstLoadScene;
+    public VoidEventSo newGameEvent;
 
+    public VoidEventSo backToMenuEvent;
 
     [Header("广播")]
     public VoidEventSo afterSceneLoadedEvent;
 
+    public FadeEventSO fadeEvent;
+
+    public SceneLoadEventSO unloadedSceneEvent;
+
+
+    [Header("场景")]
+    public GameSceneSO firstLoadScene;
+
+    public GameSceneSO menuScene;
 
     [SerializeField] private GameSceneSO currentLoadedScene;
 
@@ -42,26 +54,45 @@ public class SceneLoader : MonoBehaviour
         //currentLoadedScene.sceneReference.LoadSceneAsync(LoadSceneMode.Additive);
     }
 
+
     //TODO:做完MainMenu之后改
     private void Start()
     {
-        NewGame();
+        loadEventSO.RaiseLoadRequestEvent(menuScene, menuPosition, true);
+        //NewGame();
     }
 
     private void OnEnable()
     {
         loadEventSO.LoadRequestEvent += OnLoadRequestEvent;
+        newGameEvent.OnEventRaised += NewGame;
+        backToMenuEvent.OnEventRaised += OnBackToMenuEvent;
+
+        ISaveable saveable = this;
+        saveable.RegisterSaveData();
     }
 
     private void OnDisable()
     {
         loadEventSO.LoadRequestEvent -= OnLoadRequestEvent;
+        newGameEvent.OnEventRaised -= NewGame;
+        backToMenuEvent.OnEventRaised -= OnBackToMenuEvent;
+
+        ISaveable saveable = this;
+        saveable.UnRegisterSaveData();
+    }
+
+    private void OnBackToMenuEvent()
+    {
+        sceneToLoad = menuScene;
+        loadEventSO.RaiseLoadRequestEvent(sceneToLoad, menuPosition, true);
     }
 
     private void NewGame()
     {
         sceneToLoad = firstLoadScene;
-        OnLoadRequestEvent(sceneToLoad, firstPosition, true);
+        //OnLoadRequestEvent(sceneToLoad, firstPosition, true);
+        loadEventSO.RaiseLoadRequestEvent(sceneToLoad,firstPosition,true);
     }
 
 
@@ -92,12 +123,16 @@ public class SceneLoader : MonoBehaviour
     private IEnumerator UnLoadPreviousScene()
     {
         if (fadeScreen)
-        { 
-            //TODO:实现渐入渐出
+        {
+            //TODO:变黑
+            fadeEvent.FadeIn(fadeDuration);
         }
 
         yield return new WaitForSeconds(fadeDuration);
-        
+
+        //广播事件调整血条显示
+        unloadedSceneEvent.RaiseLoadRequestEvent(sceneToLoad, positionToGo, true);
+
         yield return currentLoadedScene.sceneReference.UnLoadScene();
 
         //关闭人物
@@ -134,13 +169,36 @@ public class SceneLoader : MonoBehaviour
 
         playerTrans.gameObject.SetActive(true);
         if (fadeScreen)
-        { 
+        {
             //TODO:
+            fadeEvent.FadeOut(fadeDuration);
 
         }
         isLoading = false;
-
+        if(currentLoadedScene.scenType==SceneType.Location)
         //场景加载完成后事件
         afterSceneLoadedEvent.RaiseEvent();
+    }
+
+    public DataDefinition GetDataID()
+    {
+        return GetComponent<DataDefinition>();
+    }
+
+    public void GetSaveData(Data data)
+    {
+        data.SaveGameScene(currentLoadedScene);
+    }
+
+    public void LoadData(Data data)
+    {
+        var playerID = playerTrans.GetComponent<DataDefinition>().ID;
+        if (data.characterPosDict.ContainsKey(playerID))
+        {
+            positionToGo = data.characterPosDict[playerID];
+            sceneToLoad = data.GetSaveScene();
+
+            OnLoadRequestEvent(sceneToLoad, positionToGo, true);
+        }
     }
 }

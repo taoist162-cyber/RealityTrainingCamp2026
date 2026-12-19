@@ -11,10 +11,20 @@ public class AudioManager : MonoBehaviour
 
     public PlayAudioEventSO BGMEvent;
 
+    public FloatEventSO volumeEvent;
+
+    public VoidEventSo pauseEvent;
+
+    [Header("广播")]
+    public FloatEventSO syncVolumeEvent;
+
+
     [Header("组件")]
     public AudioSource BGMSource;
 
     public AudioSource FXSource;
+
+    public AudioMixer mixer;
 
     [Header("BGM 开场播放")]
     public AudioClip bgmClip;
@@ -23,12 +33,29 @@ public class AudioManager : MonoBehaviour
     {
         FXEvent.OnEventRaised += OnFXEvent;
         BGMEvent.OnEventRaised += OnBGMEvent;
+        volumeEvent.OnEventRaised += OnVolumeEvent;
+        pauseEvent.OnEventRaised += OnPauseEvent;
     }
 
     private void OnDisable()
     {
         FXEvent.OnEventRaised -= OnFXEvent;
         BGMEvent.OnEventRaised -= OnBGMEvent;
+        volumeEvent.OnEventRaised -= OnVolumeEvent;
+        pauseEvent.OnEventRaised -= OnPauseEvent;
+    }
+
+    private void OnPauseEvent()
+    {
+        float amount;
+        mixer.GetFloat("MasterVolume", out amount);
+
+        syncVolumeEvent.RaiseEvent(amount);
+    }
+
+    private void OnVolumeEvent(float amount)
+    {
+        mixer.SetFloat("MasterVolume", amount*100-80);
     }
 
     private void Start()
